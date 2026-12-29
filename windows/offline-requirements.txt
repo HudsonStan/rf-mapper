@@ -1,0 +1,7 @@
+PySide6-Essentials==6.12.1
+shiboken6==6.12.1
+pyproj==3.8.0
+certifi==2026.11.20
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.11
+pefile==2024.8.26
