@@ -1,4 +1,4 @@
-"""Package RF-mapper 2.0.0 for Windows with a system-provided MS runtime."""
+"""Package RF-mapper 2.0.1 for Windows with a system-provided MS runtime."""
 import argparse
 import hashlib
 from importlib.metadata import distribution, version
@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT))
 from package_notices import collect
 from iotmap import __version__
 
-NAME = 'RF-mapper-2.0.0'
+NAME = 'RF-mapper-2.0.1'
 MS = re.compile(r'(api-ms-win-.*|ucrtbase|vcruntime140(_1)?|msvcp140(_[12]|-[a-f0-9]{32})?)\.dll', re.I)
 LOCK = ROOT / 'windows/offline-sources.sha256'
 
@@ -139,7 +139,7 @@ def main():
         print(target)
         return
     code = [Path(n) for n in ('LICENSE','THIRD_PARTY.md','README.md','README.cs.md','main.py',
-            'requirements.txt','package_notices.py','sestavit-2.0.0.cmd','iotmap/icon.ico','iotmap/icon.svg',
+            'requirements.txt','package_notices.py','sestavit-2.0.1.cmd','iotmap/icon.ico','iotmap/icon.svg',
             'windows/offline.py','windows/offline-sources.sha256','windows/offline-requirements.txt',
             'windows/RuntimeLauncher.cs','windows/RuntimeCheck.cs',
             'windows/PRIVATE.txt','windows/runtime-files.sha256','windows/RELEASE.md')]
