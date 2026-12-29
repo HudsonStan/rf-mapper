@@ -129,7 +129,7 @@ class MapView(QGraphicsView):
                 groups[row["point_id"]].append(row)
         for key, items in groups.items():
             first = items[0]
-            color = "#87968f" if not any(item["available"] for item in items) else (
+            color = (
                 "#216853" if any(item["position"] == "manual" for item in items) else "#245f86"
             )
             marker = self._marker(first["x"], first["y"], color, str(len(items)) if len(items) > 1 else "",
