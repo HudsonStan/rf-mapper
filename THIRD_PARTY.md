@@ -1,4 +1,4 @@
-# RF-mapper 2.0.0 — Windows x64 offline
+# RF-mapper 2.0.1 — Windows x64 offline
 
 RF-mapper and its offline viewer are distributed under [MIT](LICENSE).
 This license does not relicense third-party software or survey data.
@@ -14,7 +14,7 @@ You may modify and replace these libraries and reverse engineer the combined
 work to debug your modifications. No activation, signature or integrity check
 restricts replacement at run time.
 
-Download **RF-mapper-2.0.0-library-sources.zip** and **RF-mapper-2.0.0-source.zip**
+Download **RF-mapper-2.0.1-library-sources.zip** and **RF-mapper-2.0.1-source.zip**
 at no charge from the same [GitHub release](https://github.com/HudsonStan/rf-mapper/releases)
 as the binary. The former contains complete upstream archives, including build scripts,
 for qtbase (Core, Gui, Widgets, Network, platform and other plugins), qtsvg,

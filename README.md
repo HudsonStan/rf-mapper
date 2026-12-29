@@ -15,7 +15,7 @@ language selector. The CSV schema, database values and user content are preserve
 
 ## Windows x64
 
-Extract **RF-mapper-2.0.0-windows-x64-offline.zip** and start **RF-mapper.exe**.
+Extract **RF-mapper-2.0.1-windows-x64-offline.zip** and start **RF-mapper.exe**.
 The launcher checks the Microsoft Visual C++ v14 x64 runtime (14.51 or newer)
 on Windows 10/11 x64. If needed, choose to download the installer from Microsoft
 or select a local copy for offline setup. The launcher checks its signature before
@@ -33,18 +33,20 @@ py -m venv .venv
 
 Select your survey folder with **Data folder** or pass it with `--data`. Store BASIC and OPSEARCH CSV files in `IoT/`, PNG or JPEG maps in `lokality/`, and NetSpot projects in `WiFi/` inside that folder. Use **Calibrate** to match three reference points on a map to GPS coordinates.
 
+Imported measurements and WiFi maps remain in the local database. You can edit and export them without the original files. Hover over the filename to see if the source was missing at the last refresh. Use **Refresh data** to import new files before exporting.
+
 The default database remains at `%LOCALAPPDATA%\MereniIoT\lokality.sqlite3` for compatibility. Pass `--database` to choose another file. Keep measurements, maps, exports and database backups private. Offline HTML files contain embedded survey data.
 
 ## Test and build
 
 Use CPython 3.14.4 x64 in .venv and Node.js, plus the Windows .NET Framework C# compiler. Install the pinned packages
 with `.venv\Scripts\python.exe -m pip install -r windows/offline-requirements.txt`.
-Copy the six original .tar.xz and .tar.gz files from RF-mapper-2.0.0-library-sources.zip
-into build/offline-input. Run `sestavit-2.0.0.cmd`. The build verifies the sources
+Copy the six original .tar.xz and .tar.gz files from RF-mapper-2.0.1-library-sources.zip
+into build/offline-input. Run `sestavit-2.0.1.cmd`. The build verifies the sources
 and native files. The reviewed interpreter is the uv Windows x64 build dated 20260414.
 For modified builds see [THIRD_PARTY.md](THIRD_PARTY.md).
 
-Publish the three ZIPs and SHA256SUMS.txt in dist/github-offline/RF-mapper-2.0.0
+Publish the three ZIPs and SHA256SUMS.txt in dist/github-offline/RF-mapper-2.0.1
 together. Use RELEASE.md as the release description.
 
 ## License

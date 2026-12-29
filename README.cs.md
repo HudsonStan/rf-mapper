@@ -2,7 +2,7 @@
 
 [Repozitář na GitHubu](https://github.com/HudsonStan/rf-mapper) · [Licence MIT](LICENSE) · [Knihovny třetích stran](THIRD_PARTY.md)
 
-Specifikace aplikace verze 2.0.0 pro zpracování měření LTE‑M, NB‑IoT a WiFi. Editor běží lokálně na Windows. Pro každou lokalitu vytvoří interaktivní mapu HTML, protokol PDF a sadu CSV.
+Specifikace aplikace verze 2.0.1 pro zpracování měření LTE‑M, NB‑IoT a WiFi. Editor běží lokálně na Windows. Pro každou lokalitu vytvoří interaktivní mapu HTML, protokol PDF a sadu CSV.
 
 ## Pro uživatele
 
@@ -11,7 +11,7 @@ Volba se uloží pro váš účet ve Windows. PDF a návod uvnitř datového exp
 jazyk editoru. V HTML mapě můžete jazyk přepínat samostatně. Formát CSV, hodnoty
 v databázi, poznámky a uživatelské názvy zůstávají beze změny.
 
-Na Windows 10/11 x64 rozbal celý **RF-mapper-2.0.0-windows-x64-offline.zip** a spusť **RF-mapper.exe**. Spouštěč zkontroluje Microsoft Visual C++ Redistributable v14 x64 (od verze 14.51). Pokud chybí, nabídne stažení a instalaci nebo výběr místního instalátoru z disku či USB. S nainstalovanými knihovnami funguje i první spuštění offline. Viz [pokyny k vydání](windows/RELEASE.md) a [licence](THIRD_PARTY.md).
+Na Windows 10/11 x64 rozbal celý **RF-mapper-2.0.1-windows-x64-offline.zip** a spusť **RF-mapper.exe**. Spouštěč zkontroluje Microsoft Visual C++ Redistributable v14 x64 (od verze 14.51). Pokud chybí, nabídne stažení a instalaci nebo výběr místního instalátoru z disku či USB. S nainstalovanými knihovnami funguje i první spuštění offline. Viz [pokyny k vydání](windows/RELEASE.md) a [licence](THIRD_PARTY.md).
 
 Tlačítkem **Data opt-out…** vlevo dole uložíš do ZIP všechna data z databáze bez ohledu na výběr lokality a filtry. Archiv obsahuje i nepřiřazená měření, starší verze zdrojů uložené v databázi, podklady, patra, kalibrace, poznámky, štítky a nastavení. Původní vstupní soubory ze složky data se nepřibalují. Export nic nemaže. ZIP není šifrovaný a obsahuje i GPS, identifikátory a místní cesty.
 
@@ -37,7 +37,9 @@ Na obou kartách se sloupce **Datum a čas** a **GPS souřadnice** přizpůsobí
 
 V seznamu lokalit označuje zelená fajfka kalibrovaný hlavní podklad a oranžový vykřičník chybějící kalibraci. Při exportu HTML, PDF i CSV můžeš přejít ke kalibraci nebo pokračovat i bez ní. Nekalibrovaná mapa v HTML obsahuje upozornění a neumožňuje rozšíření heatmapy v metrech.
 
-Spusť `dist/RF-mapper-2.0.0/RF-mapper.exe` z balíčku pro Windows. Při prvním spuštění editor načte podklady ze složky `data/lokality` a nabídne je jako lokality. Pokud je složka s daty jinde, vyber ji tlačítkem **Složka data…**. Nové podklady ze zvolené složky přidáš tlačítkem **Importovat podklady**. Svoje poznámky, přiřazení a kalibrace editor ukládá do `%LOCALAPPDATA%\MereniIoT\lokality.sqlite3`.
+Importovaná měření a mapy WiFi zůstávají v databázi. Můžeš je upravovat i exportovat bez původních souborů. Pokud při posledním načtení chyběl zdroj, uvidíš upozornění po najetí na název souboru. Nové soubory před exportem načti tlačítkem **Obnovit data**.
+
+Spusť `dist/RF-mapper-2.0.1/RF-mapper.exe` z balíčku pro Windows. Při prvním spuštění editor načte podklady ze složky `data/lokality` a nabídne je jako lokality. Pokud je složka s daty jinde, vyber ji tlačítkem **Složka data…**. Nové podklady ze zvolené složky přidáš tlačítkem **Importovat podklady**. Svoje poznámky, přiřazení a kalibrace editor ukládá do `%LOCALAPPDATA%\MereniIoT\lokality.sqlite3`.
 
 Podkladům zadej v dialogu **Kalibrace…** po třech referenčních bodech s GPS. Vyber řádek, klikni na bod v mapě a stiskni **Ctrl+V**. Dvojice jako `50.1234567N, 15.7654321E` se rozdělí do sloupců pro šířku a délku. Ruční umisťování funguje i bez kalibrace. Po přidání měření vyber jeden nebo více řádků v záložce **V lokalitě** a použij **Umístit do mapy**. Jednotlivé měření otevřeš dvojklikem nebo tlačítkem **Poznámka a štítky…**.
 
@@ -59,7 +61,7 @@ Filtr vstupů **BASIC+OPR** zobrazí společně měření BASIC a skeny OPR bez 
 2. **Přidej měření.** V prohlížeči vstupů vyber složku, typ a číslo souboru. Vybrat lze více souborů najednou. Jedna lokalita může obsahovat měření z více dnů a soubory ze stejného dne mohou patřit do různých lokalit. Editor načítá CSV při startu a na tlačítko **Obnovit data**.
 3. **Umísti body.** Po kalibraci podkladu editor předběžně umístí měření s GPS. Měření s chybějící GPS nebo se souřadnicemi `0,0` zůstanou v seznamu **Bez polohy**. Vyber jedno nebo více měření a klikni do obrázku nebo na existující bod. Automatickou polohu lze ručně upravit. Více měření na jednom místě se zobrazí jako jeden bod se seznamem měření.
 4. **Doplň poznámku a štítky.** Každé měření má právě jedno prostředí, **uvnitř** nebo **venku**. Nová měření a starší měření bez prostředí mají výchozí hodnotu **venku**. U starších měření s oběma štítky má přednost **uvnitř**. Samostatně lze zaškrtnout `v autě`, `ve skříni` a `externí anténa`. Poznámku vyplň podle podmínek každého měření. Štítky slouží k filtrování.
-5. **Exportuj lokalitu.** Zvol oba typy měření, pouze NB-IoT / LTE-M nebo pouze WiFi a ulož soubor `.html`. Export obsahuje umístěná měření vybraných typů s dostupným zdrojem. Před exportem editor ukáže počet zahrnutých měření a počet nezařazených měření podle důvodu. Export zachycuje stav lokality v okamžiku vytvoření. Po změně měření, poloh nebo poznámek vytvoř nový export.
+5. **Exportuj lokalitu.** Zvol oba typy měření, pouze NB-IoT / LTE-M nebo pouze WiFi a ulož soubor `.html`. Export obsahuje umístěná měření vybraných typů. Před exportem editor ukáže počet zahrnutých měření a počet nezařazených měření podle důvodu. Export zachycuje stav lokality v okamžiku vytvoření. Po změně měření, poloh nebo poznámek vytvoř nový export.
 
 Vybranou lokalitu můžeš odstranit tlačítkem **Smazat lokalitu…**. Po potvrzení se smažou všechna její patra, kalibrace, párování WiFi a přiřazení měření včetně poznámek a štítků. Zdrojové soubory zůstanou dostupné ve vstupech.
 
@@ -75,7 +77,7 @@ Pokud jsou oba podklady kalibrované, polohy se přenesou pomocí GPS. Bod mimo 
 
 ### Automatický protokol PDF
 
-Vyber lokalitu a klikni na **Exportovat PDF…** vedle **Exportovat HTML…**. Vyber technologie, potvrď souhrn a ulož soubor. Protokol se otevře ve výchozím prohlížeči PDF. Zahrnuje všechna patra a stejná umístěná měření s dostupným zdrojem jako HTML. Na úvodní straně najdeš také počty vynechaných měření a důvody.
+Vyber lokalitu a klikni na **Exportovat PDF…** vedle **Exportovat HTML…**. Vyber technologie, potvrď souhrn a ulož soubor. Protokol se otevře ve výchozím prohlížeči PDF. Zahrnuje všechna patra a stejná umístěná měření jako HTML. Na úvodní straně najdeš také počty vynechaných měření a důvody.
 
 Každá mapa ukazuje jednu síť na jednom patře. U mobilních sítí je v titulku operátor, technologie a režim měření. Při více WiFi sítích zaškrtni před exportem požadovaná SSID. Předvybraná je nejčastěji zachycená síť. Výběr platí i pro souhrn, tabulky a závěr.
 
@@ -105,7 +107,7 @@ Půdorys zůstává samostatnou vrstvou v původním rozlišení i v HTML a PDF.
 
 Venkovní i vnitřní zónu spáruj se stejným hlavním podkladem. U venkovní mapy ponech překrytí vypnuté. U vnitřní zóny zaškrtni **Promítnout půdorys na hlavní podklad**. Po zadání tří dvojic uvidíš výsledek vpravo. Bílá je průhledná, černé čáry ztmaví mapu ve výchozím nastavení o 60 % a šedé čáry úměrně méně. Intenzitu můžeš změnit před uložením. Pokud volba není aktivní, nejprve kalibruj levý podklad.
 
-Každá zóna má vlastní nastavení. Pro změnu nebo vypnutí otevři znovu **Párovat WiFi…**, vyber zónu, uprav volbu a ulož párování. Původní obrázek zůstane zachovaný. Aktivní půdorysy dostupných projektů se zobrazují v editoru a v exportech HTML a PDF zahrnujících WiFi. Do samostatných pater ani do exportu pouze NB-IoT / LTE-M se nepromítají.
+Každá zóna má vlastní nastavení. Pro změnu nebo vypnutí otevři znovu **Párovat WiFi…**, vyber zónu, uprav volbu a ulož párování. Původní obrázek zůstane zachovaný. Aktivní půdorysy uložených projektů se zobrazují v editoru a v exportech HTML a PDF zahrnujících WiFi. Do samostatných pater ani do exportu pouze NB-IoT / LTE-M se nepromítají.
 
 ### Souhrnný export CSV ve verzi 1.3
 
@@ -156,10 +158,10 @@ py -3.12 -m venv .venv
 
 Volby `--data` a `--database` umožňují vybrat jinou složku vstupů a samostatnou databázi, například při testování.
 
-Pro sestavení použij CPython 3.14.4 x64 (uv 20260414), Node.js, překladač C# z .NET Framework a závislosti z windows/offline-requirements.txt. Z archivu RF-mapper-2.0.0-library-sources.zip vlož všech šest původních archivů do build/offline-input. Pro GitHub použij tři ZIPy a SHA256SUMS.txt ze složky dist/github-offline/RF-mapper-2.0.0. Text vydání je v RELEASE.md.
+Pro sestavení použij CPython 3.14.4 x64 (uv 20260414), Node.js, překladač C# z .NET Framework a závislosti z windows/offline-requirements.txt. Z archivu RF-mapper-2.0.1-library-sources.zip vlož všech šest původních archivů do build/offline-input. Pro GitHub použij tři ZIPy a SHA256SUMS.txt ze složky dist/github-offline/RF-mapper-2.0.1. Text vydání je v RELEASE.md.
 
 ```powershell
-.\sestavit-2.0.0.cmd
+.\sestavit-2.0.1.cmd
 ```
 
 ### Architektura a ukládání
@@ -174,7 +176,7 @@ Pro sestavení použij CPython 3.14.4 x64 (uv 20260414), Node.js, překladač C#
 2. CSV otevři pro čtení. Použij oddělovač čárku, desetinnou tečku, UTF‑8 s podporou BOM a názvy sloupců z hlavičky. Ořež mezery okolo hodnot. `Date` a `Time` čti jako místní datum a čas z přístroje. `Meas_Dur` normalizuj na sekundy a při zobrazení jej formátuj jako čas. Zobraz skutečně zjištěný `Oper`, `RAT` a `BAND`. Sloupce `Set_*` jsou nastavení přístroje a patří do detailu.
 3. Pro BASIC vytvoř jedno měření z každého datového řádku. U OPR seskup řádky v rámci souboru podle `Date`, `Time`, `TesterID`, `Lat` a `Lon`. Každá skupina je jeden sken a každý její řádek je výsledek pro jednu nalezenou buňku. Při výběru CSV s více skeny zobraz v editoru i čas a umožni vybrat konkrétní sken.
 4. Mapuj `VFCZ` na Vodafone, `O2CZ` na O2, `TMCZ` na T‑Mobile. U jiného kódu zachovej původní hodnotu. Identifikátory buněk a ICCID načítej jako text. Chybějící nebo nečitelnou veličinu reprezentuj hodnotou `null` a její neplatný formát uveď v přehledu importu. Platné číselné hodnoty ponech v původní podobě i mimo rozsah v legendě.
-5. Opakované načtení stejného souboru použije stávající měření a jeho přiřazení. Chybný soubor označ s názvem a důvodem chyby a pokračuj dalšími soubory. Pokud zdroj zmizí nebo se změní jeho obsah, ponech dosavadní poznámky a polohy uložené a označ původní měření jako nedostupné. V seznamu aktuálních vstupů nabízej aktuální obsah složky. Při vytvoření nového exportu zahrň jen dostupná umístěná měření.
+5. Opakované načtení stejného souboru použije stávající měření a jeho přiřazení. Chybný soubor označ s názvem a důvodem chyby a pokračuj dalšími soubory. Pokud zdroj zmizí nebo se změní, zachovej původní měření, polohy a poznámky. Dostupnost zdroje je pouze informativní.
 
 ### Datový model
 
