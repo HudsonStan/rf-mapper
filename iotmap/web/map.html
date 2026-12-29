@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="__MAP_LANGUAGE__">
+<head>
+  <meta charset="utf-8">
+  <!-- RF-mapper viewer code only. Measurement data and maps are excluded.
+__MAP_LICENSE__
+  -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RF-mapper</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 15px/1.45 "Segoe UI", system-ui, sans-serif;
+      --ink: #172a25;
+      --muted: #51645c;
+      --paper: #f3f6f1;
+      --rule: #d3ded7;
+      --accent: #216853;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow: hidden; }
+    body { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); margin: 0; color: var(--ink); background: var(--paper); }
+    button, select { font: inherit; color: inherit; }
+    button, select {
+      border: 1px solid var(--rule); border-radius: 6px; background: white; padding: 6px 9px;
+    }
+    button, select, summary { cursor: pointer; }
+    button:hover { border-color: var(--accent); background: #e8f4ec; }
+    :focus-visible { outline: 3px solid #438d70; outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    header {
+      max-height: 18dvh; overflow: auto; padding: 7px clamp(12px, 3vw, 42px); background: #12392f; color: #fff;
+      display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 22px;
+    }
+    h1 { font-size: clamp(18px, 3vw, 22px); line-height: 1.15; margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+    #language { color: var(--ink); padding: 3px 6px; font-size: 13px; }
+    #count { color: #cee3d7; font-size: 13px; }
+    main {
+      min-width: 0; display: grid; grid-template-rows: auto minmax(0, 1fr);
+      padding: 0 clamp(6px, 1.5vw, 24px) 10px;
+    }
+    .controls { min-width: 0; max-height: 45vh; max-height: 45dvh; overflow: auto; padding: 8px 4px; }
+    .filters > label { min-width: 0; max-width: 100%; }
+    .filters select { min-width: 0; max-width: 100%; }
+    .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 9px 13px; }
+    .filters > label { display: grid; gap: 4px; font-size: .82rem; font-weight: 600; }
+    .filters select { font-size: .93rem; min-height: 35px; }
+    #floor, #ssid, #network { max-width: min(320px, calc(100vw - 24px)); }
+    #tags { flex-wrap: nowrap; overflow-x: auto; padding: 5px 4px; margin: 3px -4px 0; }
+    #tags label { display: flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; }
+    #tags select { font-weight: 400; }
+    #tags select:has(option:checked:not([value=""])) { border-color: var(--accent); background: #e8f4ec; }
+    .map-tools { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 3px; }
+    .zoom { display: flex; gap: 6px; }
+    .zoom button { min-width: 39px; }
+    .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font-size: 13px; }
+    .gradient { width: 110px; height: 9px; border-radius: 4px; }
+    .swatch { display: inline-block; vertical-align: middle; width: 13px; height: 13px; border-radius: 3px; margin-right: 4px; border: 1px solid #596a6038; }
+    .workspace {
+      display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 25vw, 400px);
+      grid-template-rows: minmax(0, 1fr); gap: 9px; min-width: 0;
+    }
+    #maps { display: grid; grid-auto-rows: minmax(0, 1fr); gap: 9px; grid-template-columns: minmax(0, 1fr); }
+    #maps.compare { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .panel { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--rule); border-radius: 9px; background: #fff; }
+    .panel h2 { font-size: .94rem; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--rule); }
+    .panel-note { margin: 0; padding: 7px 12px; font-size: 13px; color: var(--muted); }
+    canvas { display: block; width: 100%; flex: 1 1 0; min-height: 0; touch-action: none; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    canvas:focus-visible { outline-offset: -4px; }
+    #tip {
+      pointer-events: none; position: fixed; z-index: 4; max-width: min(320px, calc(100vw - 20px));
+      white-space: pre-line; background: #142e27; color: #fff; padding: 8px 11px;
+      border-radius: 7px; box-shadow: 0 4px 16px #132a2440; font-size: 13px;
+    }
+    aside { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; background: white; border: 1px solid var(--rule); border-radius: 9px; padding: 12px; }
+    #details { overflow: auto; margin-top: 10px; }
+    #details h2 { font-size: 17px; margin: 0 0 8px; }
+    .detail-pick { display: grid; gap: 4px; font-weight: 600; }
+    .detail-pick select { min-width: 0; width: 100%; font-weight: 400; }
+    .reading { border-top: 1px solid var(--rule); padding: 10px 0 2px; margin-top: 9px; }
+    .reading p { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .reading dl { display: flex; flex-wrap: wrap; gap: 2px 13px; margin: 5px 0; }
+    .reading dl div { display: flex; gap: 4px; }
+    .reading dt { font-weight: 600; }
+    .reading dd { margin: 0; }
+    .muted, #empty { color: var(--muted); }
+    @media (max-width: 770px) {
+      .workspace { grid-template-columns: minmax(0, 1fr) 38%; gap: 4px; }
+      aside { padding: 5px; font-size: 13px; }
+      #maps.compare { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+      .panel h2, .panel-note { padding: 2px 5px; font-size: 12px; }
+      .panel-note { max-height: 30%; overflow: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header><h1 id="location"></h1><span id="count" role="status"></span><select id="language" aria-label="Language / Jazyk"><option value="en">English</option><option value="cs">Čeština</option></select></header>
+  <main>
+    <div class="controls">
+      <div id="calibration-warning" role="status" hidden style="background:#fff0d6;color:#862b0a;border:1px solid #d87c2a;border-radius:6px;padding:8px 12px;font-weight:600" data-en="⚠ Map not calibrated. Calibrate it in the editor for GPS positions and distances in metres.">
+        ⚠ Podklad není kalibrovaný. Pro určení polohy podle GPS a vzdáleností v metrech je nutná kalibrace v editoru.
+      </div>
+      <div class="filters" aria-label="Filtry mapy" data-aria-en="Map filters">
+        <label id="floor-field" hidden data-en="Floor">Patro<select id="floor"></select></label>
+        <label data-en="Mode">Režim<select id="mode"></select></label>
+        <label id="rat-field" data-en="Technology">Technologie<select id="rat"><option>LTE-M</option><option>NB-IoT</option><option value="both" data-en="NB-IoT and LTE-M">NB-IoT i LTE-M</option></select></label>
+        <label id="operator-field" data-en="Operator">Operátor<select id="operator"></select></label>
+        <label id="ssid-field" hidden data-en="Network (SSID)">Síť (SSID)<select id="ssid"></select></label>
+        <label id="network-field" hidden data-en="Access point (AP)">Přístupový bod (AP)<select id="network"></select></label>
+        <label data-en="Metric">Veličina<select id="metric"></select></label>
+        <label data-en="Layer">Vrstva<select id="layer"><option value="points" data-en="Points">Body</option><option value="heat" data-en="Heatmap">Heatmapa</option></select></label>
+        <label id="reach-field" hidden data-en="Heatmap reach">Rozšíření heatmapy
+          <select id="reach">
+            <option value="auto" data-en="Auto">Automaticky</option><option value="0" data-en="Off">Vypnuto</option>
+            <option value="1">1 m</option><option value="2">2 m</option>
+            <option value="5">5 m</option><option value="10">10 m</option>
+          </select>
+        </label>
+        <label data-en="Band">Pásmo<select id="band"></select></label>
+      </div>
+      <div id="tags" class="filters" role="group" aria-label="Podmínky měření" data-aria-en="Measurement conditions">
+        <label data-en="Environment">Prostředí<select id="environment">
+          <option value="" data-en="Indoors and outdoors">Uvnitř i venku</option>
+          <option value="uvnitř" data-en="Indoors">Uvnitř</option>
+          <option value="venku" data-en="Outdoors">Venku</option>
+        </select></label>
+      </div>
+      <div class="map-tools">
+        <div class="zoom" aria-label="Přiblížení mapy" data-aria-en="Map zoom">
+          <button id="zoom-in" aria-label="Přiblížit" data-aria-en="Zoom in">+</button>
+          <button id="zoom-out" aria-label="Oddálit" data-aria-en="Zoom out">−</button>
+          <button id="reset" data-en="Fit map">Celý podklad</button>
+        </div>
+        <div class="legend" id="legend" aria-label="Legenda" data-aria-en="Legend"></div>
+      </div>
+    </div>
+    <div class="workspace">
+      <div id="maps"></div>
+      <aside aria-label="Detail bodu" data-aria-en="Point details">
+        <p id="empty" hidden data-en="No placed measurements match the filters.">Filtrům neodpovídají žádná umístěná měření.</p>
+        <div class="detail-pick" id="detail-pick" hidden>
+          <label for="detail-select" data-en="Inspect measurements">Prozkoumat měření</label><select id="detail-select"></select>
+        </div>
+        <section id="details" aria-label="Detail měření" data-aria-en="Measurement details" hidden></section>
+      </aside>
+    </div>
+  </main>
+  <div id="tip" role="tooltip" hidden></div>
+  <script type="application/json" id="map-data">__MAP_PAYLOAD__</script>
+  <script>__MAP_SCRIPT__</script>
+</body>
+</html>
