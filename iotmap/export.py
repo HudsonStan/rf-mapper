@@ -56,9 +56,7 @@ def export_rows(items, modes=None):
     for item in items:
         if item["assigned"] is None or (modes is not None and item["mode"] not in modes):
             continue
-        if not item["available"]:
-            excluded["Zdroj nedostupný"] += 1
-        elif item["point_id"] is None:
+        if item["point_id"] is None:
             excluded[item["reason"] or "Bez polohy"] += 1
         else:
             placed.append(item)

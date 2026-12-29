@@ -91,7 +91,9 @@ class Store:
 
     def refresh_sources(self, root):
         if not (root / "IoT").is_dir() and not (root / "WiFi").is_dir():
-            raise ValueError(tr("Složka IoT ani WiFi nebyla nalezena v {}.").format(root))
+            with self.db:
+                self.db.execute("UPDATE sources SET available = 0 WHERE available = 1")
+            return 0, [tr("Složka IoT ani WiFi nebyla nalezena v {}.").format(root)]
         sources, issues = scan(root) if (root / "IoT").is_dir() else ([], [])
         wifi, wifi_issues = scan_wifi(root)
         entries = [(path, digest, measurements, []) for path, digest, measurements in sources] + wifi
@@ -273,6 +275,9 @@ class Store:
     def references(self, location):
         return [Reference(**ref) for ref in json.loads(location["refs"])]
 
+    def measurement_count(self):
+        return self.db.execute("SELECT COUNT(*) FROM measurements").fetchone()[0]
+
     def measurement_rows(self, location_id):
         return [self._measurement(row) for row in self.db.execute("""
             SELECT m.id, m.payload, m.ordinal, s.id AS source_id, s.path, s.available,
@@ -281,7 +286,6 @@ class Store:
             FROM measurements m JOIN sources s ON s.id = m.source_id
             LEFT JOIN assignments a ON a.measurement_id = m.id AND a.location_id = ?
             LEFT JOIN points p ON p.id = a.point_id
-            WHERE s.available = 1 OR a.measurement_id IS NOT NULL
             ORDER BY s.path, m.ordinal, m.id
         """, (location_id,))]
 
@@ -299,7 +303,7 @@ class Store:
         with self.db:
             for measurement_id in ids:
                 item = rows.get(measurement_id)
-                if item and item["available"] and item["assigned"] is None:
+                if item and item["assigned"] is None:
                     self.db.execute("INSERT INTO assignments(location_id, measurement_id, tags) VALUES (?, ?, ?)",
                                     (location_id, measurement_id, json.dumps([DEFAULT_ENVIRONMENT])))
                     if item["mode"] == "WiFi":
@@ -352,7 +356,7 @@ class Store:
             SELECT w.id, w.map_key, w.name, w.scale, w.source_id, s.path, a.pairs
             FROM wifi_maps w JOIN sources s ON s.id = w.source_id
             LEFT JOIN wifi_alignments a ON a.map_id = w.id AND a.location_id = ?
-            WHERE s.available = 1 ORDER BY s.path, w.name, w.id
+            ORDER BY s.path, w.name, w.id
         """, (location_id,)).fetchall()
 
     def wifi_map_image(self, map_id):
@@ -386,7 +390,7 @@ class Store:
             raise ValueError(tr("Cílový referenční bod musí ležet v obrázku."))
         location_id = location["id"]
         items = [item for item in self.measurement_rows(location_id)
-                 if item["available"] and item["mode"] == "WiFi" and item["source_id"] == wifi_map["source_id"]
+                 if item["mode"] == "WiFi" and item["source_id"] == wifi_map["source_id"]
                  and item["wifi"]["map_key"] == wifi_map["map_key"]]
         if alignment:
             settings = {"pairs": pairs, "source_frame": source_frame or [], "overlay": overlay}

@@ -1,3 +1,4 @@
+from contextlib import closing
 import tempfile
 import unittest
 from pathlib import Path
@@ -5,7 +6,10 @@ from unittest.mock import patch
 
 from PySide6.QtCore import QBuffer, QIODevice
 from PySide6.QtGui import QImage
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QMessageBox
+
+from iotmap.editor import Editor
+from iotmap.store import Store
 
 from iotmap.pdf_report import Report, analyze, save_pdf, wifi_counts
 
@@ -26,6 +30,48 @@ class PdfReportTest(unittest.TestCase):
         buffer.open(QIODevice.OpenModeFlag.WriteOnly)
         image.save(buffer, "PNG")
         cls.bg = dict(name="Přízemí", width=100, height=100, image=bytes(buffer.data()))
+
+    def test_editor_exports_from_database_without_input_directory(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            source = root / "IoT" / "BASIC_1.csv"
+            source.parent.mkdir()
+            source.write_bytes(b"Date,Time,TesterID,Lat,Lon,Oper,RAT,BAND,RSRP\n"
+                               b"2026-12-22,09:00:00,test,,,VFCZ,LTE-M,20,-90\n")
+            db = root / "test.sqlite3"
+            with closing(Store(db)) as store:
+                location = store.add_location("Test", "test.png", self.bg["image"], 100, 100)
+                self.assertEqual(store.refresh_sources(root), (1, []))
+            with closing(Store(db)) as store:
+                editor = Editor(store, root / "missing")
+                try:
+                    self.assertFalse(editor.rows[0]["available"])
+                    self.assertEqual(editor.table.rowCount(), 1)
+                    store.attach(location, [1])
+                    store.place(location, [1], 10, 20)
+                    store.annotate(location, [1], "offline-test-note", ["venku"])
+                    editor.reload_rows()
+                    editor.tabs.setCurrentIndex(1)
+                    self.assertIn(editor.table.item(0, 2).text(), ("Manual", "Ruční"))
+                    for suffix in (".html", ".pdf"):
+                        target = root / ("map" + suffix)
+                        with (
+                            patch.object(editor, "choose_export_modes", return_value=(["BASIC"], False)),
+                            patch.object(editor, "refresh_sources", side_effect=AssertionError),
+                            patch("iotmap.editor.QMessageBox.question", return_value=QMessageBox.StandardButton.Yes),
+                            patch("iotmap.editor.QMessageBox.information", side_effect=AssertionError),
+                            patch("iotmap.editor.QMessageBox.warning", side_effect=AssertionError),
+                            patch("iotmap.editor.QFileDialog.getSaveFileName", return_value=(str(target), "")),
+                            patch("iotmap.editor.QDesktopServices.openUrl"),
+                        ):
+                            editor._export_map(pdf=suffix == ".pdf")
+                        self.assertIn(b"%PDF-" if suffix == ".pdf" else b"offline-test-note", target.read_bytes())
+                    store.refresh_sources(root)
+                    row, = store.measurement_rows(location)
+                    self.assertTrue(row["available"])
+                    self.assertEqual((row["note"], row["x"], row["y"]), ("offline-test-note", 10, 20))
+                finally:
+                    editor.close()
 
     def test_strongest_per_scan_then_median_by_point_and_network(self):
         points, rows = analyze("Patro", [sample(5, -127, -120), sample(5, -100),

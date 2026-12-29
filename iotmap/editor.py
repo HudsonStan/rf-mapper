@@ -642,18 +642,16 @@ class Editor(QMainWindow):
         self.where.setText(tr("Složka: {}").format(self.root.name))
         self.where.setToolTip(str(self.root))
         try:
-            count, self.issues = self.store.refresh_sources(self.root)
-            loaded = True
-            self.status.setText(tr("Načteno {} měření · {} upozornění").format(count, len(self.issues)))
+            _, self.issues = self.store.refresh_sources(self.root)
+            count = self.store.measurement_count()
+            self.status.setText(tr("V databázi {} měření · {} upozornění").format(count, len(self.issues)))
         except (ValueError, OSError, sqlite3.Error) as error:
-            loaded = False
             self.issues = [str(error)]
             self.status.setText(tr("Vstupy nelze načíst. Vyber složku data."))
         self.issue_button.setEnabled(bool(self.issues))
         if self.location_id is not None and self.shared_base:
             self.refresh_main_image()
         self.reload_rows()
-        return loaded
 
     def show_issues(self):
         report = QMessageBox(self)
@@ -910,7 +908,7 @@ class Editor(QMainWindow):
         return maps[labels.index(selected)] if ok else None
 
     def wifi_samples(self, wifi_map):
-        return [item for item in self.rows if item["available"] and item["mode"] == "WiFi"
+        return [item for item in self.rows if item["mode"] == "WiFi"
                 and item["source_id"] == wifi_map["source_id"] and item["wifi"]["map_key"] == wifi_map["map_key"]]
 
     def add_wifi_floor(self):
@@ -1025,7 +1023,7 @@ class Editor(QMainWindow):
         folder, mode = self.folder.currentData(), self.mode.currentData()
         modes = mode.split("+") if mode else ()
         filtered = [row for row in self.rows if (
-            (bool(row["assigned"]) if assigned_tab else row["available"] and not row["assigned"])
+            (bool(row["assigned"]) if assigned_tab else not row["assigned"])
             and (not folder or row["path"].rsplit("/", 1)[0] == folder)
             and (not modes or row["mode"] in modes)
             and (not assigned_tab or not self.unplaced.isChecked() or row["point_id"] is None)
@@ -1051,7 +1049,7 @@ class Editor(QMainWindow):
             file = row["path"].rsplit("/", 1)[-1]
             if row["mode"] == "WiFi":
                 file += f" · #{row['wifi']['sample']}"
-            state = tr("Zdroj nedostupný") if not row["available"] else (
+            state = (
                 tr("Ruční") if row["position"] == "manual" else "GPS" if row["position"] == "gps" else
                 tr("Párování WiFi") if row["position"] == "wifi" else
                 tr(row["reason"]) or (tr("Má GPS") if valid_gps(row["lat"], row["lon"]) else tr("Bez GPS"))
@@ -1059,6 +1057,8 @@ class Editor(QMainWindow):
             timestamp = f"{row['date']} {row['time']}"
             coordinates, detail = coordinate_cell(row, self.calibration)
             tooltip = tr("{} · měření {}\n{} · {}").format(row['path'], row['ordinal'], timestamp, state)
+            if not row["available"]:
+                tooltip += "\n" + tr("Zdroj nedostupný") + " · " + tr("Měření uloženo v databázi")
             if row["tags"]:
                 tooltip += tr("\nŠtítky: ") + ", ".join(map(tr, row["tags"]))
             for col, text in enumerate((file, timestamp, state, coordinates)):
@@ -1461,9 +1461,6 @@ class Editor(QMainWindow):
         if not modes:
             return
         location = self.store.location(self.location_id)
-        if not self.refresh_sources():
-            self.show_issues()
-            return
         placed, excluded = export_rows(self.rows_for_map(self.location_id), modes)
         floors = []
         count = len(placed)
@@ -1473,7 +1470,7 @@ class Editor(QMainWindow):
             count += len(floor_placed)
             excluded.update(floor_excluded)
         if not count:
-            QMessageBox.information(self, heading, tr("Vybrané typy nemají žádná umístěná měření s dostupným zdrojem."))
+            QMessageBox.information(self, heading, tr("Vybrané typy nemají žádná umístěná měření."))
             return
         summary = "\n".join([tr("Exportovaná měření: {}").format(count), *[f"{tr(reason)}: {amount}" for reason, amount in excluded.items()]])
         if flat:
