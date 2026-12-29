@@ -114,6 +114,13 @@ class LocationExchangeTest(unittest.TestCase):
             maps = [("a", "A", b"first", 0.02), ("b", "B", b"second", 0.01), ("c", "C", b"third", None)]
             with patch("iotmap.store.scan_wifi", return_value=([("WiFi/dum.zip", "digest", items, maps)], [])):
                 store.refresh_sources(root)
+            # Reopen the database with the original project folder gone.
+            (root / "WiFi").rmdir()
+            store.close()
+            store = stack.enter_context(closing(Store(database)))
+            store.refresh_sources(root)
+            self.assertEqual(store.measurement_count(), 3)
+            self.assertFalse(any(row["available"] for row in store.measurement_rows(location_id)))
             wifi = {row["map_key"]: row for row in store.wifi_maps(location_id)}
             first = store.add_wifi_floor(location_id, "Přízemí", wifi["a"], b"first", 120, 80)
             second = store.add_wifi_floor(location_id, "2. NP", wifi["b"], b"second", 90, 150)
@@ -234,7 +241,7 @@ class LocationExchangeTest(unittest.TestCase):
                     self.assertEqual({file.name for file in target.iterdir()}, {f"{mode}.csv" for mode in modes})
                     selected, excluded = export_rows(items, modes)
                     self.assertEqual([item["mode"] for item in selected], list(modes))
-                    self.assertEqual(dict(excluded), {"Zdroj nedostupný": 1} if "WiFi" in modes else {})
+                    self.assertEqual(dict(excluded), {"Mimo podklad": 1} if "WiFi" in modes else {})
                     html = render_html(location, [], [(floor, placed)], modes=modes)
                     base_map, floor_map = json.loads(re.search(r'id="map-data">(.*?)</script>', html).group(1))["maps"]
                     self.assertEqual(base_map["points"], [])
