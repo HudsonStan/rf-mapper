@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="navy" x1="0" y1="0" x2="0.35" y2="1">
+      <stop stop-color="#194ca9"/>
+      <stop offset=".45" stop-color="#051b5a"/>
+      <stop offset="1" stop-color="#000a2c"/>
+    </linearGradient>
+    <radialGradient id="coverage" cx=".49" cy=".50" r=".55" gradientTransform="matrix(1 -.22 .13 1 -.065 .11)">
+      <stop stop-color="#ff7800"/>
+      <stop offset=".26" stop-color="#ffc400"/>
+      <stop offset=".42" stop-color="#edff00"/>
+      <stop offset=".60" stop-color="#27f953"/>
+      <stop offset=".79" stop-color="#00dedc"/>
+      <stop offset="1" stop-color="#0087ff"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#navy)"/>
+  <g stroke="white" fill="none" stroke-linejoin="round">
+    <path d="M31 77 Q31 74 34 73 L91 49 L154 74 L219 49 Q225 47 225 54 V179 Q225 182 222 183 L154 207 L91 182 L37 206 Q31 208 31 202Z" fill="url(#coverage)" stroke-width="8"/>
+    <path d="M91 50V182 M154 74V206" stroke-width="5"/>
+    <circle cx="125" cy="128" r="20" stroke-width="3.5"/>
+    <circle cx="125" cy="128" r="8" fill="white" stroke="none"/>
+  </g>
+</svg>
