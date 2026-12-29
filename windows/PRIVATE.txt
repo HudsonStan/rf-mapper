@@ -1,0 +1,5 @@
+POUZE PRO MÍSTNÍ POUŽITÍ. NEZVEŘEJŇOVAT.
+Tato kopie obsahuje soubory Microsoft Visual C++ a UCRT z původních balíčků.
+Oprávnění k jejich dalšímu šíření nebylo doloženo. Viz také licenses/Python.txt.
+PROJ zde používá původní přejmenovanou kopii MSVCP140.
+Pro veřejnou distribuci použijte variantu windows-x64-offline v dist/github-offline.
